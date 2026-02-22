@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, Venni | 2026 Edition</title>
+    <!-- Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <!-- Animation Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-dark: #050505;
+            --accent-pink: #ff2d75;
+            --accent-purple: #9d4edd;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+        
+        body {
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden; /* Controlled by JS during journey */
+            height: 100vh;
+        }
+
+        /* --- 2026 Aurora Background --- */
+        .aurora-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at 20% 30%, #240046 0%, transparent 40%),
+                        radial-gradient(circle at 80% 70%, #3c096c 0%, transparent 40%),
+                        radial-gradient(circle at 50% 50%, #10002b 0%, #050505 100%);
+            filter: blur(80px);
+            opacity: 0.6;
+        }
+
+        /* --- Custom Cursor --- */
+        #cursor {
+            position: fixed;
+            width: 20px; height: 20px;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transition: transform 0.1s ease;
+        }
+
+        /* --- Layout Structures --- */
+        section {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .active-section {
+            opacity: 1 !important;
+            visibility: visible !important;
+            pointer-events: all !important;
+        }
+
+        /* --- Glassmorphism Components --- */
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 3rem;
+            max-width: 600px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #fff, var(--accent-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p { font-size: 1.2rem; line-height: 1.6; color: #ccc; }
+
+        .btn {
+            margin-top: 2rem;
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 50px;
+            background: white;
+            color: black;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            transform: scale(1.05) translateY(-5px);
+            box-shadow: 0 10px 20px rgba(255, 45, 117, 0.3);
+        }
+
+        /* --- Interactive Cake --- */
+        .cake {
+            position: relative;
+            width: 200px; height: 150px;
+            background: #f1faee;
+            border-radius: 20px 20px 0 0;
+            margin: 40px auto;
+        }
+        .candle {
+            position: absolute;
+            width: 10px; height: 40px;
+            background: var(--accent-pink);
+            top: -40px; left: 50%;
+            transform: translateX(-50%);
+        }
+        .flame {
+            position: absolute;
+            width: 15px; height: 20px;
+            background: #ffb703;
+            border-radius: 50% 50% 20% 20%;
+            top: -25px; left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 20px #fb8500;
+            animation: flicker 0.1s infinite;
+        }
+
+        @keyframes flicker {
+            0% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.1); }
+            100% { transform: translateX(-50%) scale(1); }
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+    <div class="aurora-bg"></div>
+
+    <!-- JOURNEY STAGE 1: INTRO -->
+    <section id="step1" class="active-section">
+        <div class="glass-card">
+            <h1 id="title1">To Venni,</h1>
+            <p>Every second spent with you feels like a beautiful dream. Today, I want to take you on a small journey to celebrate the magic that is YOU.</p>
+            <button class="btn" onclick="nextStep(2)">Begin Your Surprise</button>
+        </div>
+    </section>
+
+    <!-- JOURNEY STAGE 2: THE CAKE -->
+    <section id="step2">
+        <div class="glass-card">
+            <h1>Make a Wish...</h1>
+            <p>Close your eyes, think of something beautiful, and blow out the candle.</p>
+            <div class="cake" onclick="blowCandle()">
+                <div class="candle">
+                    <div class="flame" id="flame"></div>
+                </div>
+            </div>
+            <p style="font-size: 0.9rem; margin-top: 10px;">(Click the candle to blow it out)</p>
+            <button id="cake-btn" class="btn hidden" onclick="nextStep(3)">See Your Gift</button>
+        </div>
+    </section>
+
+    <!-- JOURNEY STAGE 3: THE MESSAGE -->
+    <section id="step3">
+        <div class="glass-card">
+            <h1>Happy Birthday, My Love!</h1>
+            <p>To my beautiful <b>Venni</b>,<br><br>
+                You aren't just my partner; you are my home, my anchor, and my greatest adventure. May your 2025 be as radiant as your smile and as warm as your heart. 
+                I promise to love you more with every sunrise.
+            </p>
+            <p style="margin-top: 20px; font-style: italic;">Forever Yours.</p>
+            <button class="btn" onclick="celebrate()">Celebrate Again!</button>
+        </div>
+    </section>
+
+    <script>
+        // --- Cursor Animation ---
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, {
+                x: e.clientX,
+                y: e.clientY,
+                duration: 0.1,
+                ease: "power2.out"
+            });
+        });
+
+        // --- Step Management ---
+        function nextStep(step) {
+            const current = document.querySelector('.active-section');
+            const next = document.getElementById(`step${step}`);
+
+            gsap.to(current, {
+                opacity: 0,
+                y: -50,
+                duration: 1,
+                onComplete: () => {
+                    current.classList.remove('active-section');
+                    next.classList.add('active-section');
+                    gsap.fromTo(next, 
+                        { opacity: 0, y: 50 }, 
+                        { opacity: 1, y: 0, duration: 1 }
+                    );
+                }
+            });
+        }
+
+        // --- Interactive Cake Logic ---
+        function blowCandle() {
+            const flame = document.getElementById('flame');
+            gsap.to(flame, {
+                opacity: 0,
+                scale: 0,
+                duration: 0.5,
+                ease: "power4.out",
+                onComplete: () => {
+                    confetti({
+                        particleCount: 150,
+                        spread: 70,
+                        origin: { y: 0.6 },
+                        colors: ['#ff2d75', '#ffffff', '#9d4edd']
+                    });
+                    document.getElementById('cake-btn').classList.remove('hidden');
+                }
+            });
+        }
+
+        // --- Final Celebration ---
+        function celebrate() {
+            const duration = 5 * 1000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) return clearInterval(interval);
+
+                const particleCount = 50 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, { 
+                    particleCount, 
+                    origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } 
+                }));
+                confetti(Object.assign({}, defaults, { 
+                    particleCount, 
+                    origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } 
+                }));
+            }, 250);
+        }
+
+        // Initial entrance animation
+        window.onload = () => {
+            gsap.from(".glass-card", {
+                duration: 2,
+                opacity: 0,
+                y: 100,
+                ease: "expo.out"
+            });
+        };
+    </script>
+</body>
+</html>
